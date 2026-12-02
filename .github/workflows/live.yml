@@ -1,0 +1,24 @@
+name: deployed bytes
+
+# Reads the deployed cells from public nodes and compares them with the committed build. Kept out
+# of ci.yml so that a node being down does not fail a pull request.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: ${{ matrix.network }} cells hold the committed bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [mainnet, testnet]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 scripts/check_live.py ${{ matrix.network }} "$(python3 scripts/data_hash.py build/smart-account-lock-v9 | sed -n 's/^hex *= //p')"

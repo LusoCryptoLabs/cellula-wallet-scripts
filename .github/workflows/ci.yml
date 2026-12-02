@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: lock tests in CKB-VM
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: docker build --platform linux/amd64 --target test -f reproducible/Dockerfile .
+      - name: sighash framing computed apart from the Rust code
+        run: test "$(python3 scripts/sighash_parity.py)" = 4fff9794514cdeabb59a625057791e27ca6842796e79b0079634b7cda91b9e64
+
+  reproducible-build:
+    name: rebuild matches build/
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: ./reproduce.sh
+
+  auth-deps:
+    name: rebuild of the ckb-auth libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: ./reproduce-auth-deps.sh
