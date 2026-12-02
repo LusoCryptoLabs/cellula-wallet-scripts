@@ -24,9 +24,8 @@ cell's type hash and is the lock's args, so the address does not change when key
 
 - **Spend**: 1-of-N or M-of-N authenticators. A key may carry a per-transaction cap; a capped key
   moves plain CKB only, and its cap counts what the account loses, fee included.
-- **Passkeys verified on chain**: a WebAuthn assertion is checked by the lock (the challenge must
-  be the transaction's sighash, bound to the lock's script hash, and the UP and UV flags must be
-  set) and its P-256 signature by ckb-auth's `auth_libecc`.
+- **Passkeys verified on chain**: the lock checks each passkey signature against the transaction
+  it signs, with the P-256 verification done by ckb-auth's `auth_libecc`.
 - **Social recovery**: M-of-N guardians propose a new key set; it takes effect only after a
   relative-block delay, and any uncapped key of the owner can cancel it in that window. A
   proposal leaves the settings cell's capacity whole (the guardians pay through a payer cell);
