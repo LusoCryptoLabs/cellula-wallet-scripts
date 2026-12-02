@@ -1,0 +1,42 @@
+[package]
+name = "smart-account-lock-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[features]
+accept-signatures = ["smart-account-lock-fuzzer/accept-signatures"]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+smart-account-lock-fuzzer = { path = ".." }
+
+[patch."https://github.com/xxuejie/ckb-std"]
+ckb-std = { version = "1.1.0" }
+
+[[bin]]
+name = "lock"
+path = "fuzz_targets/lock.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parsers"
+path = "fuzz_targets/parsers.rs"
+test = false
+doc = false
+bench = false
+
+[profile.release]
+debug = true
+# Overflow checks on: production wraps silently (overflow-checks = false), here it stops.
+# Debug assertions off: ckb-std asserts that two reads of one item agree, which CKB-VM
+# guarantees and a fuzzer, replaying made-up syscall answers, does not.
+overflow-checks = true
+debug-assertions = false
+
+[workspace]

@@ -1,0 +1,34 @@
+# Runs the lock natively on syscalls replayed from a protobuf trace (ckb-script-fuzzing-toolkit),
+# so a fuzzer can drive it. Built without ckb-auth: every signature is refused, as in
+# `cargo build --no-default-features`. See README.md.
+[package]
+name = "smart-account-lock-fuzzer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+# Every signature taken as valid, so the fuzzer reaches the rules after the signature checks.
+accept-signatures = ["smart-account-lock/fuzz-accept-signatures"]
+
+[dependencies]
+smart-account-lock = { path = "../crates/ckb-contract", default-features = false, features = ["fuzz-api"] }
+# A checkout of ckb-script-fuzzing-toolkit made by `make toolkit` (not vendored: it has no licence file).
+protobuf-ckb-syscalls = { path = "target/toolkit/crates/protobuf-ckb-syscalls" }
+
+# The toolkit pins a ckb-std fork from before ckb-std 1.1.0 took its syscall stubs; use the
+# released 1.1.0 instead, so the lock and the stubs share one ckb-std.
+[patch."https://github.com/xxuejie/ckb-std"]
+ckb-std = { version = "1.1.0" }
+
+[profile.release]
+debug = true
+# Overflow checks on: production wraps silently (overflow-checks = false), here it stops.
+# Debug assertions off: ckb-std asserts that two reads of one item agree, which CKB-VM
+# guarantees and a fuzzer, replaying made-up syscall answers, does not.
+overflow-checks = true
+debug-assertions = false
+
+[workspace]
+# The toolkit checkout keeps its own workspace (its crates inherit from it).
+exclude = ["target"]

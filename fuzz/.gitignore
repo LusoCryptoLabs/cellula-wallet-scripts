@@ -1,0 +1,10 @@
+target/
+corpus/
+corpus-signed/
+corpus-parsers/
+seeds/
+fuzz/target/
+fuzz/artifacts/
+fuzz/corpus/
+fuzz/coverage/
+fuzz-*.log
