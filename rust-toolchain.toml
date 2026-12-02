@@ -1,0 +1,7 @@
+# Pin the Rust toolchain: the lock binary depends on it, so a `rustup update` must not
+# change what a rebuild produces. reproducible/Dockerfile builds under this toolchain and
+# gives build/smart-account-lock-v9 byte for byte (README.md). The riscv
+# target is the CKB-VM build target.
+[toolchain]
+channel = "1.96.0"
+targets = ["riscv64imac-unknown-none-elf"]

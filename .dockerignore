@@ -1,0 +1,5 @@
+# The container build reads only the toolchain file and the crates.
+*
+!rust-toolchain.toml
+!crates
+crates/*/target

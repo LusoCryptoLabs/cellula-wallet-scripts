@@ -1,0 +1,24 @@
+# rust build output
+target/
+
+# output of reproduce.sh and reproduce-auth-deps.sh
+out/
+out-auth-deps/
+
+# python
+__pycache__/
+
+# keys never go in git
+.mainnet/
+.testnet/
+*.key
+*.pem
+.env
+.env.*
+
+# os and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

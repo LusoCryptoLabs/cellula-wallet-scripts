@@ -1,0 +1,4 @@
+# Text is stored with LF. Compiled scripts and library blobs are binary.
+* text=auto eol=lf
+build/** binary
+crates/ckb-contract-tests/auth-deps/** binary
