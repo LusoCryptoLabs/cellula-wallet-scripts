@@ -102,6 +102,10 @@ governs every account that uses the lock**, with no delay and no action from the
 how a fix reaches every account without moving funds, and it is also the main trust assumption of
 the wallet: account holders trust that key as they trust the code.
 
+The owner key is held in offline cold storage: each copy on its own encrypted removable drive,
+with a backup in a separate location, never kept on an internet-connected machine. Upgrades are
+signed on an offline machine and broadcast from a separate online one.
+
 Every upgrade is a public transaction. Anyone can read the lock cell's data and compare its data
 hash with a build of this repository (`LIVE=mainnet ./reproduce.sh`). The `deployed bytes`
 workflow does this every week.
