@@ -1,0 +1,20 @@
+# Real CKB-VM integration tests for the smart-account lock. Standalone (its own
+# [workspace], host target), loads the riscv contract binary and runs it through
+# ckb-testtool's VM. Build the contract first:
+#   (cd ../ckb-contract && cargo build --release)
+[package]
+name = "smart-account-ckb-tests"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ckb-testtool = "0.13"
+blake2b-ref = "0.3"
+p256 = "0.13" # secp256r1 (passkey curve) signing in the r1 / webauthn tests
+sha2 = "0.10" # WebAuthn digest in the webauthn test
+serde_json = "1" # mock tx dumps for the fuzzer seed corpus
+
+[workspace]
