@@ -1,0 +1,50 @@
+# Smart-account lock (CKB-VM). Standalone (its own [workspace]), built for
+# riscv64imac-unknown-none-elf with ckb-std. One lock guards both the account's
+# value cells (1-of-N spend) and its TYPE_ID Config Cell (M-of-N recovery).
+[package]
+name = "smart-account-lock"
+version = "0.0.1"
+edition = "2021"
+
+[[bin]]
+name = "smart-account-lock"
+path = "src/main.rs"
+
+[features]
+default = ["ckb-auth"]
+# Real per-authenticator signature verification via ckb-auth (dynamic linking).
+# With it OFF, verify_auth REJECTS every signature (safe default), which lets the
+# no-signature Finalize path + all parsing/dispatch compile and test without the
+# git dep. dynamic-library-memory-600 matches the ckb-auth reference lock.
+ckb-auth = ["dep:ckb-auth-rs", "ckb-auth-rs/dynamic-library-memory-600"]
+# CoBuild "clear-signing" path (v1.5). OFF by default; the WitnessArgs path ships
+# first. Flipping it changes only message derivation + witness framing, not policy.
+cobuild = []
+# Fuzzing only (fuzz/README.md), never in a lock build. fuzz-api exposes the byte parsers to a
+# host fuzzer. fuzz-accept-signatures takes every signature that would reach ckb-auth as valid, so
+# a fuzzer reaches the rules after the signature checks; it cannot be built with ckb-auth.
+fuzz-api = []
+fuzz-accept-signatures = []
+
+[dependencies]
+# 0.18 + dummy-atomic to match ckb-auth-rs (one ckb-std version). dummy-atomic
+# supplies the __atomic_* libcalls; the __sync_* ones that ckb_types::bytes::Bytes
+# (Arc) needs on CKB-VM are provided by src/atomics.rs.
+ckb-std = { version = "1.1", default-features = false, features = ["allocator", "ckb-types", "dummy-atomic"] }
+# blake2b with the ckb-default-hash personalization (sighash + pending_root).
+blake2b-ref = { version = "0.3", default-features = false }
+# SHA-256 for the WebAuthn digest reconstruction (passkey support).
+sha2 = { version = "0.10", default-features = false }
+# Per-authenticator signature verification (secp256k1 / Ethereum / WebAuthn-r1),
+# reused instead of reinvented. Pin to the commit whose AUTH_CODE_HASH you deploy.
+ckb-auth-rs = { git = "https://github.com/nervosnetwork/ckb-auth", rev = "7c207fb68feeb299ad6eb441551a2ecfe020f180", default-features = false, optional = true }
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+codegen-units = 1
+overflow-checks = false   # value/cap math uses explicit saturating ops
+strip = true
+
+[workspace]

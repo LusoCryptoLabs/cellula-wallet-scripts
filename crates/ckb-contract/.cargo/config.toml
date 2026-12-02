@@ -1,0 +1,10 @@
+[build]
+target = "riscv64imac-unknown-none-elf"
+
+[target.riscv64imac-unknown-none-elf]
+# CKB-VM has no A extension and runs single-threaded; force inline atomics. If a
+# crypto dep emits legacy __sync_* libcalls, add `mod atomics;` (see src/atomics.rs).
+# `forced-atomics` is a stable-but-evolving target feature; the repo-root
+# rust-toolchain.toml pins the compiler (1.96.0) so this flag stays valid and the
+# build stays reproducible regardless of any later rustc change.
+rustflags = ["-C", "target-feature=-a,+forced-atomics"]
